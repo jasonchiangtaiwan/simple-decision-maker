@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>簡單決策器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-12">
+  <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-8">
+    <h1 class="text-4xl font-bold text-center mb-8 text-blue-600">🎲 簡單決策器</h1>
+    
+    <div class="mb-6">
+      <textarea id="options" rows="6"
+        class="w-full p-4 border rounded-2xl text-lg resize-none"
+        placeholder="輸入選項，每行一個&#10;例如：&#10;便當&#10;麵店&#10;火鍋&#10;沙拉"></textarea>
+    </div>
+
+    <button onclick="makeDecision()" 
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xl font-semibold py-6 rounded-2xl mb-8 transition">
+      🎲 幫我決定！
+    </button>
+
+    <div id="result" class="text-center text-3xl font-bold min-h-[120px] flex items-center justify-center"></div>
+
+    <button onclick="clearAll()" 
+      class="w-full mt-6 text-gray-500 hover:text-gray-700">
+      清空重來
+    </button>
+  </div>
+
+  <script>
+    function makeDecision() {
+      const textarea = document.getElementById('options');
+      const resultDiv = document.getElementById('result');
+      
+      let options = textarea.value.trim().split('\n')
+        .map(opt => opt.trim())
+        .filter(opt => opt !== '');
+
+      if (options.length < 2) {
+        resultDiv.innerHTML = `<span class="text-red-500">請至少輸入兩個選項！</span>`;
+        return;
+      }
+
+      resultDiv.innerHTML = `<span class="text-gray-400">正在思考...</span>`;
+      
+      setTimeout(() => {
+        const randomIndex = Math.floor(Math.random() * options.length);
+        const winner = options[randomIndex];
+        
+        resultDiv.innerHTML = `
+          <div class="text-green-600">🎉 結果是：</div>
+          <div class="text-5xl mt-4">${winner}</div>
+        `;
+      }, 800);
+    }
+
+    function clearAll() {
+      document.getElementById('options').value = '';
+      document.getElementById('result').innerHTML = '';
+    }
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>簡單決策器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-12">
+  <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-8">
+    <h1 class="text-4xl font-bold text-center mb-8 text-blue-600">🎲 簡單決策器</h1>
+    
+    <div class="mb-6">
+      <textarea id="options" rows="6"
+        class="w-full p-4 border rounded-2xl text-lg resize-none"
+        placeholder="輸入選項，每行一個&#10;例如：&#10;便當&#10;麵店&#10;火鍋&#10;沙拉"></textarea>
+    </div>
+
+    <button onclick="makeDecision()" 
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xl font-semibold py-6 rounded-2xl mb-8 transition">
+      🎲 幫我決定！
+    </button>
+
+    <div id="result" class="text-center text-3xl font-bold min-h-[120px] flex items-center justify-center"></div>
+
+    <button onclick="clearAll()" 
+      class="w-full mt-6 text-gray-500 hover:text-gray-700">
+      清空重來
+    </button>
+  </div>
+
+  <script>
+    function makeDecision() {
+      const textarea = document.getElementById('options');
+      const resultDiv = document.getElementById('result');
+      
+      let options = textarea.value.trim().split('\n')
+        .map(opt => opt.trim())
+        .filter(opt => opt !== '');
+
+      if (options.length < 2) {
+        resultDiv.innerHTML = `<span class="text-red-500">請至少輸入兩個選項！</span>`;
+        return;
+      }
+
+      resultDiv.innerHTML = `<span class="text-gray-400">正在思考...</span>`;
+      
+      setTimeout(() => {
+        const randomIndex = Math.floor(Math.random() * options.length);
+        const winner = options[randomIndex];
+        
+        resultDiv.innerHTML = `
+          <div class="text-green-600">🎉 結果是：</div>
+          <div class="text-5xl mt-4">${winner}</div>
+        `;
+      }, 800);
+    }
+
+    function clearAll() {
+      document.getElementById('options').value = '';
+      document.getElementById('result').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
