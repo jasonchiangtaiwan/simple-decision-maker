@@ -15,11 +15,25 @@
   <div class="max-w-3xl mx-auto px-6">
     <h1 class="text-4xl font-bold text-center mb-10 text-indigo-700">新人筆試線上評測系統</h1>
 
-    <!-- 開始畫面 -->
-    <div id="start-screen" class="bg-white rounded-3xl shadow-xl p-12 text-center">
-      <p class="text-xl mb-8">共 30 題 • 30 分鐘<br>題目每次隨機抽選，每人題目不同</p>
+    <!-- 類別選擇畫面 -->
+    <div id="category-screen" class="bg-white rounded-3xl shadow-xl p-10">
+      <h2 class="text-2xl font-bold text-center mb-8">請選擇要測驗的類別</h2>
+      <div class="grid grid-cols-1 gap-4 max-w-md mx-auto">
+        <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" id="cat-personality" checked class="w-5 h-5 accent-indigo-600">
+          <span class="text-lg">人格特質（10題）</span>
+        </label>
+        <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" id="cat-design" checked class="w-5 h-5 accent-indigo-600">
+          <span class="text-lg">軟體設計能力（15題）</span>
+        </label>
+        <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
+          <input type="checkbox" id="cat-database" checked class="w-5 h-5 accent-indigo-600">
+          <span class="text-lg">資料庫基礎（5題）</span>
+        </label>
+      </div>
       <button onclick="startTest()" 
-        class="bg-indigo-600 text-white px-16 py-6 rounded-2xl text-2xl font-semibold hover:bg-indigo-700">
+        class="mt-10 w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold hover:bg-indigo-700">
         開始測驗
       </button>
     </div>
@@ -27,12 +41,10 @@
     <!-- 測驗畫面 -->
     <div id="test-screen" class="hidden bg-white rounded-3xl shadow-xl p-8">
       <div class="flex justify-between items-center mb-6 text-lg">
-        <div>第 <span id="current-q" class="font-bold text-indigo-600">1</span> / 30 題</div>
+        <div>第 <span id="current-q" class="font-bold text-indigo-600">1</span> / <span id="total-q">30</span> 題</div>
         <div id="timer" class="font-mono text-red-600 font-semibold">30:00</div>
       </div>
-      
       <div id="question" class="text-xl leading-relaxed mb-8 min-h-[100px]"></div>
-      
       <div id="options" class="space-y-3"></div>
 
       <div class="mt-10 flex justify-between">
@@ -47,15 +59,14 @@
       <div id="score" class="text-7xl font-bold text-center text-indigo-600 mb-4"></div>
       <div id="detail" class="text-center text-xl mb-10"></div>
       <div id="personality" class="bg-indigo-50 p-8 rounded-2xl mb-10"></div>
-      <button onclick="restartTest()" 
-        class="w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold">
+      <button onclick="restartTest()" class="w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold">
         重新測驗
       </button>
     </div>
   </div>
 
   <script>
-    // ==================== 大幅擴充後的題庫 ====================
+    // ==================== 完整題庫 ====================
     const personalityQuestions = [
       { type: "人格", q: "遇到新技術時，你通常會？", options: ["立刻研究並試用", "先觀察團隊如何使用", "等公司要求再學習", "認為現有技術就夠用"], correct: 0 },
       { type: "人格", q: "在團隊中遇到意見不合時，你傾向？", options: ["積極表達自己的想法", "先傾聽他人意見", "避免衝突保持中立", "堅持自己的立場"], correct: 1 },
@@ -80,7 +91,6 @@
     ];
 
     const designQuestions = [
-      // 原有15題 + 新增10題（共25題）
       { type: "設計", q: "物件導向程式設計的四大原則中，『封裝』的目的是？", options: ["隱藏內部實作細節", "讓程式執行更快", "增加程式碼長度", "方便除錯"], correct: 0 },
       { type: "設計", q: "下列哪一個是 SOLID 原則中的 S？", options: ["單一職責原則", "開放封閉原則", "介面隔離原則", "依賴反轉原則"], correct: 0 },
       { type: "設計", q: "什麼是 RESTful API 的特徵？", options: ["使用 HTTP 方法表示操作", "必須使用 SOAP", "只能用 JSON 格式", "必須有 Session"], correct: 0 },
@@ -95,13 +105,7 @@
       { type: "設計", q: "單元測試的主要目的是？", options: ["驗證單一功能正確性", "測試整個系統", "檢查介面美觀", "測試效能"], correct: 0 },
       { type: "設計", q: "什麼是 Microservices 架構？", options: ["將系統拆分成多個小型服務", "把所有功能寫在同一個專案", "只使用一種程式語言", "不使用資料庫"], correct: 0 },
       { type: "設計", q: "Clean Code 的重要原則是？", options: ["程式碼要容易被他人理解", "程式碼越短越好", "使用很多註解", "全部使用英文"], correct: 0 },
-      { type: "設計", q: "什麼是 Design Pattern？", options: ["常見問題的解決方案模板", "程式語言的新功能", "一種框架", "測試工具"], correct: 0 },
-      // 新增題目
-      { type: "設計", q: "什麼是 Event-Driven Architecture？", options: ["透過事件觸發流程", "循序執行程式", "只使用函式呼叫", "全部使用同步操作"], correct: 0 },
-      { type: "設計", q: "以下哪種是前端常見的狀態管理庫？", options: ["Zustand", "Express", "Django", "Spring"], correct: 0 },
-      { type: "設計", q: "什麼是 API Rate Limiting？", options: ["限制請求次數", "加快 API 速度", "加密 API", "壓縮資料"], correct: 0 },
-      { type: "設計", q: "TypeScript 的主要優點是？", options: ["靜態型別檢查", "執行速度更快", "檔案體積更小", "不需要編譯"], correct: 0 },
-      { type: "設計", q: "什麼是 CI/CD？", options: ["持續整合與持續部署", "程式語言", "資料庫", "雲端服務"], correct: 0 }
+      { type: "設計", q: "什麼是 Design Pattern？", options: ["常見問題的解決方案模板", "程式語言的新功能", "一種框架", "測試工具"], correct: 0 }
     ];
 
     const databaseQuestions = [
@@ -127,25 +131,33 @@
     }
 
     function startTest() {
-      // 隨機抽題，確保每人題目盡量不同
-      const pers = shuffle([...personalityQuestions]).slice(0, 10);
-      const des = shuffle([...designQuestions]).slice(0, 15);
-      const db = shuffle([...databaseQuestions]).slice(0, 5);
+      const wantPersonality = document.getElementById('cat-personality').checked;
+      const wantDesign = document.getElementById('cat-design').checked;
+      const wantDatabase = document.getElementById('cat-database').checked;
 
-      currentQuestions = [...pers, ...des, ...db];
-      shuffle(currentQuestions);   // 最終再打亂順序
+      if (!wantPersonality && !wantDesign && !wantDatabase) {
+        alert("請至少選擇一個類別！");
+        return;
+      }
 
+      let selected = [];
+
+      if (wantPersonality) selected = selected.concat(shuffle([...personalityQuestions]).slice(0, 10));
+      if (wantDesign) selected = selected.concat(shuffle([...designQuestions]).slice(0, 15));
+      if (wantDatabase) selected = selected.concat(shuffle([...databaseQuestions]).slice(0, 5));
+
+      currentQuestions = shuffle(selected);
       answers = {};
       currentIndex = 0;
 
-      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('category-screen').classList.add('hidden');
       document.getElementById('test-screen').classList.remove('hidden');
+      document.getElementById('total-q').textContent = currentQuestions.length;
 
       startTimer();
       showQuestion();
     }
 
-    // 後續函式（showQuestion, selectAnswer 等）保持不變...
     function showQuestion() {
       const q = currentQuestions[currentIndex];
       document.getElementById('current-q').textContent = currentIndex + 1;
@@ -170,7 +182,7 @@
     }
 
     function nextQuestion() {
-      if (currentIndex < 29) {
+      if (currentIndex < currentQuestions.length - 1) {
         currentIndex++;
         showQuestion();
       } else {
@@ -217,8 +229,8 @@
 
       document.getElementById('score').innerHTML = `${totalScore} <span class="text-3xl">分</span>`;
       document.getElementById('detail').innerHTML = `
-        軟體設計能力：${designScore} / 75 分 (${correctDesign}/15)<br>
-        資料庫基礎：${dbScore} / 25 分 (${correctDb}/5)
+        軟體設計能力：${designScore} 分 (${correctDesign}/15)<br>
+        資料庫基礎：${dbScore} 分 (${correctDb}/5)
       `;
 
       generatePersonalityReport();
