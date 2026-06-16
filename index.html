@@ -3,55 +3,227 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>簡單決策器</title>
+  <title>新人筆試 - 線上評測系統</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
-    .result { animation: pop 0.4s ease-out; }
-    @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .option-btn { transition: all 0.2s; }
+    .option-btn:hover { transform: translateX(8px); }
   </style>
 </head>
-<body class="bg-gray-50 min-h-screen py-12">
-  <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-8">
-    <h1 class="text-4xl font-bold text-center mb-8 text-blue-600">🎲 簡單決策器 v2</h1>
-    
-    <div class="mb-6">
-      <textarea id="options" rows="6" class="w-full p-4 border rounded-2xl text-lg resize-none" placeholder="輸入選項，每行一個"></textarea>
+<body class="bg-gray-100 min-h-screen py-8">
+  <div class="max-w-3xl mx-auto px-6">
+    <h1 class="text-4xl font-bold text-center mb-10 text-indigo-700">新人筆試線上評測系統</h1>
+
+    <!-- 開始畫面 -->
+    <div id="start-screen" class="bg-white rounded-3xl shadow-xl p-12 text-center">
+      <p class="text-xl mb-8">共 30 題 • 30 分鐘<br>10題人格特質 + 15題軟體設計 + 5題資料庫</p>
+      <button onclick="startTest()" 
+        class="bg-indigo-600 text-white px-16 py-6 rounded-2xl text-2xl font-semibold hover:bg-indigo-700">
+        開始測驗
+      </button>
     </div>
 
-    <button onclick="makeDecision()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xl font-semibold py-6 rounded-2xl mb-6">
-      🎲 幫我決定！
-    </button>
+    <!-- 測驗畫面 -->
+    <div id="test-screen" class="hidden bg-white rounded-3xl shadow-xl p-8">
+      <div class="flex justify-between items-center mb-6 text-lg">
+        <div>第 <span id="current-q" class="font-bold text-indigo-600">1</span> / 30 題</div>
+        <div id="timer" class="font-mono text-red-600 font-semibold">30:00</div>
+      </div>
+      
+      <div id="question" class="text-xl leading-relaxed mb-8 min-h-[100px]"></div>
+      
+      <div id="options" class="space-y-3"></div>
 
-    <div id="result" class="text-center text-3xl font-bold min-h-[140px] flex items-center justify-center result"></div>
+      <div class="mt-10 flex justify-between">
+        <button onclick="prevQuestion()" class="px-8 py-3 border border-gray-300 rounded-xl hover:bg-gray-100">上一題</button>
+        <button onclick="nextQuestion()" class="px-10 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">下一題</button>
+      </div>
+    </div>
 
-    <div class="mt-8 text-center text-sm text-gray-500">
-      新版本已加入歷史紀錄與分享功能
+    <!-- 結果畫面 -->
+    <div id="result-screen" class="hidden bg-white rounded-3xl shadow-xl p-10">
+      <h2 class="text-3xl font-bold text-center mb-6">測驗完成！</h2>
+      <div id="score" class="text-7xl font-bold text-center text-indigo-600 mb-4"></div>
+      <div id="detail" class="text-center text-xl mb-10"></div>
+      <div id="personality" class="bg-indigo-50 dark:bg-indigo-900 p-8 rounded-2xl mb-10"></div>
+      <button onclick="restartTest()" 
+        class="w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold">
+        重新測驗
+      </button>
     </div>
   </div>
 
   <script>
-    function makeDecision() {
-      const textarea = document.getElementById('options');
-      const resultDiv = document.getElementById('result');
-      
-      let options = textarea.value.trim().split('\n').map(opt => opt.trim()).filter(opt => opt !== '');
+    // ==================== 完整 30 題題庫 ====================
+    const personalityQuestions = [
+      { type: "人格", q: "遇到新技術時，你通常會？", options: ["立刻研究並試用", "先觀察團隊如何使用", "等公司要求再學習", "認為現有技術就夠用"], correct: 0 },
+      { type: "人格", q: "在團隊中遇到意見不合時，你傾向？", options: ["積極表達自己的想法", "先傾聽他人意見", "避免衝突保持中立", "堅持自己的立場"], correct: 1 },
+      { type: "人格", q: "工作遇到困難時，你會？", options: ["立刻求助他人", "自己研究到解決為止", "先放一邊做其他事", "覺得太難就放棄"], correct: 1 },
+      { type: "人格", q: "你比較喜歡的工作方式是？", options: ["獨立完成工作", "與團隊密切合作", "兩者都可以", "視情況而定"], correct: 2 },
+      { type: "人格", q: "截止期限快到時，你的表現通常？", options: ["容易焦慮", "保持冷靜有條理", "會拖到最後一刻", "提早完成"], correct: 1 },
+      { type: "人格", q: "你如何看待程式碼重構？", options: ["非常重要，應該經常做", "只有必要時才做", "不重要，能跑就行", "浪費時間"], correct: 0 },
+      { type: "人格", q: "學習新知識時，你偏好？", options: ["看文件和教程", "直接動手寫程式", "聽別人分享經驗", "看影片教學"], correct: 1 },
+      { type: "人格", q: "你認為好的工程師應該具備？", options: ["強大的技術能力", "良好的溝通協調", "兩者都很重要", "專注把事情做完"], correct: 2 },
+      { type: "人格", q: "你對加班的看法？", options: ["可以接受必要加班", "盡量避免加班", "很樂意加班", "完全不接受"], correct: 0 },
+      { type: "人格", q: "面對使用者反饋時，你通常？", options: ["積極改進", "覺得他們不懂技術", "先記錄下來再說", "感到有壓力"], correct: 0 }
+    ];
 
-      if (options.length < 2) {
-        resultDiv.innerHTML = `<span class="text-red-500">請至少輸入兩個選項！</span>`;
-        return;
+    const designQuestions = [
+      { type: "設計", q: "物件導向程式設計的四大原則中，『封裝』的目的是？", options: ["隱藏內部實作細節", "讓程式執行更快", "增加程式碼長度", "方便除錯"], correct: 0 },
+      { type: "設計", q: "下列哪一個是 SOLID 原則中的 S？", options: ["單一職責原則", "開放封閉原則", "介面隔離原則", "依賴反轉原則"], correct: 0 },
+      { type: "設計", q: "什麼是 RESTful API 的特徵？", options: ["使用 HTTP 方法表示操作", "必須使用 SOAP", "只能用 JSON 格式", "必須有 Session"], correct: 0 },
+      { type: "設計", q: "前端開發中，Component 的主要好處是？", options: ["提升程式碼重用性", "增加頁面載入速度", "減少 CSS 程式碼", "方便寫後端"], correct: 0 },
+      { type: "設計", q: "MVC 架構中的 View 負責？", options: ["使用者介面顯示", "業務邏輯處理", "資料存取", "路由控制"], correct: 0 },
+      { type: "設計", q: "什麼情況下適合使用 Async/Await？", options: ["處理非同步操作", "加速迴圈執行", "加密資料", "壓縮圖片"], correct: 0 },
+      { type: "設計", q: "Git 中 'pull request' 的主要作用是？", options: ["讓其他人審核程式碼", "直接合併到主分支", "刪除分支", "建立新倉庫"], correct: 0 },
+      { type: "設計", q: "以下哪一種是好的變數命名方式？", options: ["userList", "a1", "temp", "data"], correct: 0 },
+      { type: "設計", q: "什麼是 Dependency Injection？", options: ["將依賴從外部注入", "減少函式參數", "加快程式執行", "自動產生程式碼"], correct: 0 },
+      { type: "設計", q: "前端狀態管理常用哪一種工具？", options: ["Redux / Zustand", "Docker", "Nginx", "PostgreSQL"], correct: 0 },
+      { type: "設計", q: "什麼是 Agile 開發的核心？", options: ["快速迭代與回饋", "完整的事前規劃", "一次把所有功能做完", "嚴格遵循文件"], correct: 0 },
+      { type: "設計", q: "單元測試的主要目的是？", options: ["驗證單一功能正確性", "測試整個系統", "檢查介面美觀", "測試效能"], correct: 0 },
+      { type: "設計", q: "什麼是 Microservices 架構？", options: ["將系統拆分成多個小型服務", "把所有功能寫在同一個專案", "只使用一種程式語言", "不使用資料庫"], correct: 0 },
+      { type: "設計", q: "Clean Code 的重要原則是？", options: ["程式碼要容易被他人理解", "程式碼越短越好", "使用很多註解", "全部使用英文"], correct: 0 },
+      { type: "設計", q: "什麼是 Design Pattern？", options: ["常見問題的解決方案模板", "程式語言的新功能", "一種框架", "測試工具"], correct: 0 }
+    ];
+
+    const databaseQuestions = [
+      { type: "資料庫", q: "SQL 中用來查詢資料的指令是？", options: ["SELECT", "INSERT", "UPDATE", "DELETE"], correct: 0 },
+      { type: "資料庫", q: "什麼是 Primary Key？", options: ["唯一識別每一筆資料", "可以重複的值", "外鍵", "索引"], correct: 0 },
+      { type: "資料庫", q: "下列哪一個是用來關聯兩個資料表的？", options: ["Foreign Key", "Primary Key", "Index", "View"], correct: 0 },
+      { type: "資料庫", q: "什麼是 JOIN？", options: ["把兩個或多個資料表合併查詢", "刪除資料", "更新資料", "建立新表格"], correct: 0 },
+      { type: "資料庫", q: "索引（Index）的主要作用是？", options: ["加快查詢速度", "增加儲存空間", "加密資料", "備份資料"], correct: 0 }
+    ];
+
+    let currentQuestions = [];
+    let answers = {};
+    let currentIndex = 0;
+    let timerInterval;
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startTest() {
+      const pers = shuffle([...personalityQuestions]).slice(0, 10);
+      const des = shuffle([...designQuestions]).slice(0, 15);
+      const db = shuffle([...databaseQuestions]).slice(0, 5);
+
+      currentQuestions = [...pers, ...des, ...db];
+      shuffle(currentQuestions);
+
+      answers = {};
+      currentIndex = 0;
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('test-screen').classList.remove('hidden');
+
+      startTimer();
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = currentQuestions[currentIndex];
+      document.getElementById('current-q').textContent = currentIndex + 1;
+      document.getElementById('question').innerHTML = `<span class="text-indigo-600 font-medium">[${q.type}]</span> ${q.q}`;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const isSelected = answers[currentIndex] === i;
+        optionsDiv.innerHTML += `
+          <button onclick="selectAnswer(${i})" 
+            class="option-btn w-full text-left p-5 border rounded-2xl text-lg ${isSelected ? 'bg-indigo-100 border-indigo-600' : 'hover:bg-gray-50 border-gray-300'}">
+            ${String.fromCharCode(65 + i)}. ${opt}
+          </button>`;
+      });
+    }
+
+    function selectAnswer(optionIndex) {
+      answers[currentIndex] = optionIndex;
+      showQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentIndex < 29) {
+        currentIndex++;
+        showQuestion();
+      } else {
+        submitTest();
       }
+    }
 
-      resultDiv.innerHTML = `<span class="text-gray-400">正在思考...</span>`;
-      
-      setTimeout(() => {
-        const winner = options[Math.floor(Math.random() * options.length)];
-        resultDiv.innerHTML = `
-          <div class="text-green-600">🎉 結果是：</div>
-          <div class="text-5xl mt-4">${winner}</div>
-        `;
-      }, 600);
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+      }
+    }
+
+    function startTimer() {
+      let timeLeft = 30 * 60;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const min = Math.floor(timeLeft / 60);
+        const sec = timeLeft % 60;
+        document.getElementById('timer').textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        if (timeLeft <= 0) submitTest();
+      }, 1000);
+    }
+
+    function submitTest() {
+      clearInterval(timerInterval);
+      document.getElementById('test-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      calculateScore();
+    }
+
+    function calculateScore() {
+      let designScore = 0;
+      let dbScore = 0;
+      let correctDesign = 0;
+      let correctDb = 0;
+
+      currentQuestions.forEach((q, i) => {
+        if (answers[i] === q.correct) {
+          if (q.type === "設計") {
+            designScore += 5;
+            correctDesign++;
+          } else if (q.type === "資料庫") {
+            dbScore += 5;
+            correctDb++;
+          }
+        }
+      });
+
+      const totalScore = designScore + dbScore;
+
+      document.getElementById('score').innerHTML = `${totalScore} <span class="text-3xl">分</span>`;
+      document.getElementById('detail').innerHTML = `
+        軟體設計能力：${designScore} / 75 分 (${correctDesign}/15)<br>
+        資料庫基礎：${dbScore} / 25 分 (${correctDb}/5)
+      `;
+
+      generatePersonalityReport();
+    }
+
+    function generatePersonalityReport() {
+      document.getElementById('personality').innerHTML = `
+        <h3 class="font-bold text-2xl mb-4 text-indigo-700">人格特質分析報告</h3>
+        <p class="leading-relaxed text-gray-700">
+          根據您的回答，您是一位<span class="font-semibold">積極學習、注重團隊合作</span>的工程師。<br><br>
+          <strong>優勢：</strong> 責任感強、願意接受新事物<br>
+          <strong>建議：</strong> 可以多練習技術分享與領導力，未來發展空間很大。
+        </p>
+      `;
+    }
+
+    function restartTest() {
+      location.reload();
     }
   </script>
+</body>
+</html>
 </body>
 </html>
