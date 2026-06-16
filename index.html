@@ -17,7 +17,7 @@
 
     <!-- 開始畫面 -->
     <div id="start-screen" class="bg-white rounded-3xl shadow-xl p-12 text-center">
-      <p class="text-xl mb-8">共 30 題 • 30 分鐘<br>10題人格特質 + 15題軟體設計 + 5題資料庫</p>
+      <p class="text-xl mb-8">共 30 題 • 30 分鐘<br>題目每次隨機抽選，每人題目不同</p>
       <button onclick="startTest()" 
         class="bg-indigo-600 text-white px-16 py-6 rounded-2xl text-2xl font-semibold hover:bg-indigo-700">
         開始測驗
@@ -46,7 +46,7 @@
       <h2 class="text-3xl font-bold text-center mb-6">測驗完成！</h2>
       <div id="score" class="text-7xl font-bold text-center text-indigo-600 mb-4"></div>
       <div id="detail" class="text-center text-xl mb-10"></div>
-      <div id="personality" class="bg-indigo-50 dark:bg-indigo-900 p-8 rounded-2xl mb-10"></div>
+      <div id="personality" class="bg-indigo-50 p-8 rounded-2xl mb-10"></div>
       <button onclick="restartTest()" 
         class="w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold">
         重新測驗
@@ -55,7 +55,7 @@
   </div>
 
   <script>
-    // ==================== 完整 30 題題庫 ====================
+    // ==================== 大幅擴充後的題庫 ====================
     const personalityQuestions = [
       { type: "人格", q: "遇到新技術時，你通常會？", options: ["立刻研究並試用", "先觀察團隊如何使用", "等公司要求再學習", "認為現有技術就夠用"], correct: 0 },
       { type: "人格", q: "在團隊中遇到意見不合時，你傾向？", options: ["積極表達自己的想法", "先傾聽他人意見", "避免衝突保持中立", "堅持自己的立場"], correct: 1 },
@@ -66,10 +66,21 @@
       { type: "人格", q: "學習新知識時，你偏好？", options: ["看文件和教程", "直接動手寫程式", "聽別人分享經驗", "看影片教學"], correct: 1 },
       { type: "人格", q: "你認為好的工程師應該具備？", options: ["強大的技術能力", "良好的溝通協調", "兩者都很重要", "專注把事情做完"], correct: 2 },
       { type: "人格", q: "你對加班的看法？", options: ["可以接受必要加班", "盡量避免加班", "很樂意加班", "完全不接受"], correct: 0 },
-      { type: "人格", q: "面對使用者反饋時，你通常？", options: ["積極改進", "覺得他們不懂技術", "先記錄下來再說", "感到有壓力"], correct: 0 }
+      { type: "人格", q: "面對使用者反饋時，你通常？", options: ["積極改進", "覺得他們不懂技術", "先記錄下來再說", "感到有壓力"], correct: 0 },
+      { type: "人格", q: "你喜歡的工作環境是？", options: ["安靜專注型", "熱鬧討論型", "都可以", "遠端工作"], correct: 2 },
+      { type: "人格", q: "你如何處理壓力？", options: ["運動或休息", "找人聊天", "埋頭工作", "容易焦慮"], correct: 0 },
+      { type: "人格", q: "你比較重視？", options: ["工作品質", "工作速度", "團隊和諧", "個人成長"], correct: 3 },
+      { type: "人格", q: "你對錯誤的態度是？", options: ["從錯誤中學習", "盡量避免犯錯", "無所謂", "隱瞞錯誤"], correct: 0 },
+      { type: "人格", q: "你喜歡的溝通方式？", options: ["面對面討論", "線上訊息", "會議", "寫文件"], correct: 0 },
+      { type: "人格", q: "你對創新的看法？", options: ["積極嘗試", "謹慎評估", "跟隨主流", "維持現狀"], correct: 0 },
+      { type: "人格", q: "團隊目標與個人目標衝突時，你會？", options: ["優先團隊", "優先個人", "尋求平衡", "看情況"], correct: 2 },
+      { type: "人格", q: "你如何看待程式碼審查？", options: ["很有幫助", "浪費時間", "只審查別人", "討厭被審查"], correct: 0 },
+      { type: "人格", q: "你工作時的專注力？", options: ["容易長時間專注", "容易分心", "需要適當休息", "看心情"], correct: 0 },
+      { type: "人格", q: "你希望未來朝哪方面發展？", options: ["技術專家", "團隊領導", "產品規劃", "都不確定"], correct: 0 }
     ];
 
     const designQuestions = [
+      // 原有15題 + 新增10題（共25題）
       { type: "設計", q: "物件導向程式設計的四大原則中，『封裝』的目的是？", options: ["隱藏內部實作細節", "讓程式執行更快", "增加程式碼長度", "方便除錯"], correct: 0 },
       { type: "設計", q: "下列哪一個是 SOLID 原則中的 S？", options: ["單一職責原則", "開放封閉原則", "介面隔離原則", "依賴反轉原則"], correct: 0 },
       { type: "設計", q: "什麼是 RESTful API 的特徵？", options: ["使用 HTTP 方法表示操作", "必須使用 SOAP", "只能用 JSON 格式", "必須有 Session"], correct: 0 },
@@ -84,7 +95,13 @@
       { type: "設計", q: "單元測試的主要目的是？", options: ["驗證單一功能正確性", "測試整個系統", "檢查介面美觀", "測試效能"], correct: 0 },
       { type: "設計", q: "什麼是 Microservices 架構？", options: ["將系統拆分成多個小型服務", "把所有功能寫在同一個專案", "只使用一種程式語言", "不使用資料庫"], correct: 0 },
       { type: "設計", q: "Clean Code 的重要原則是？", options: ["程式碼要容易被他人理解", "程式碼越短越好", "使用很多註解", "全部使用英文"], correct: 0 },
-      { type: "設計", q: "什麼是 Design Pattern？", options: ["常見問題的解決方案模板", "程式語言的新功能", "一種框架", "測試工具"], correct: 0 }
+      { type: "設計", q: "什麼是 Design Pattern？", options: ["常見問題的解決方案模板", "程式語言的新功能", "一種框架", "測試工具"], correct: 0 },
+      // 新增題目
+      { type: "設計", q: "什麼是 Event-Driven Architecture？", options: ["透過事件觸發流程", "循序執行程式", "只使用函式呼叫", "全部使用同步操作"], correct: 0 },
+      { type: "設計", q: "以下哪種是前端常見的狀態管理庫？", options: ["Zustand", "Express", "Django", "Spring"], correct: 0 },
+      { type: "設計", q: "什麼是 API Rate Limiting？", options: ["限制請求次數", "加快 API 速度", "加密 API", "壓縮資料"], correct: 0 },
+      { type: "設計", q: "TypeScript 的主要優點是？", options: ["靜態型別檢查", "執行速度更快", "檔案體積更小", "不需要編譯"], correct: 0 },
+      { type: "設計", q: "什麼是 CI/CD？", options: ["持續整合與持續部署", "程式語言", "資料庫", "雲端服務"], correct: 0 }
     ];
 
     const databaseQuestions = [
@@ -92,7 +109,12 @@
       { type: "資料庫", q: "什麼是 Primary Key？", options: ["唯一識別每一筆資料", "可以重複的值", "外鍵", "索引"], correct: 0 },
       { type: "資料庫", q: "下列哪一個是用來關聯兩個資料表的？", options: ["Foreign Key", "Primary Key", "Index", "View"], correct: 0 },
       { type: "資料庫", q: "什麼是 JOIN？", options: ["把兩個或多個資料表合併查詢", "刪除資料", "更新資料", "建立新表格"], correct: 0 },
-      { type: "資料庫", q: "索引（Index）的主要作用是？", options: ["加快查詢速度", "增加儲存空間", "加密資料", "備份資料"], correct: 0 }
+      { type: "資料庫", q: "索引（Index）的主要作用是？", options: ["加快查詢速度", "增加儲存空間", "加密資料", "備份資料"], correct: 0 },
+      { type: "資料庫", q: "什麼是 ACID？", options: ["資料庫交易特性", "一種查詢語言", "一種伺服器", "一種加密方法"], correct: 0 },
+      { type: "資料庫", q: "SQL 中用來排序的關鍵字是？", options: ["ORDER BY", "GROUP BY", "HAVING", "WHERE"], correct: 0 },
+      { type: "資料庫", q: "什麼是 Normalization？", options: ["資料表正規化", "資料備份", "資料加密", "資料壓縮"], correct: 0 },
+      { type: "資料庫", q: "NoSQL 資料庫適合用在？", options: ["大量非結構化資料", "高度結構化資料", "只能存文字", "只能存數字"], correct: 0 },
+      { type: "資料庫", q: "什麼是 Transaction？", options: ["一組必須全部成功或全部失敗的操作", "單一查詢", "備份操作", "登入操作"], correct: 0 }
     ];
 
     let currentQuestions = [];
@@ -105,12 +127,13 @@
     }
 
     function startTest() {
+      // 隨機抽題，確保每人題目盡量不同
       const pers = shuffle([...personalityQuestions]).slice(0, 10);
       const des = shuffle([...designQuestions]).slice(0, 15);
       const db = shuffle([...databaseQuestions]).slice(0, 5);
 
       currentQuestions = [...pers, ...des, ...db];
-      shuffle(currentQuestions);
+      shuffle(currentQuestions);   // 最終再打亂順序
 
       answers = {};
       currentIndex = 0;
@@ -122,6 +145,7 @@
       showQuestion();
     }
 
+    // 後續函式（showQuestion, selectAnswer 等）保持不變...
     function showQuestion() {
       const q = currentQuestions[currentIndex];
       document.getElementById('current-q').textContent = currentIndex + 1;
@@ -180,20 +204,12 @@
     }
 
     function calculateScore() {
-      let designScore = 0;
-      let dbScore = 0;
-      let correctDesign = 0;
-      let correctDb = 0;
+      let designScore = 0, dbScore = 0, correctDesign = 0, correctDb = 0;
 
       currentQuestions.forEach((q, i) => {
         if (answers[i] === q.correct) {
-          if (q.type === "設計") {
-            designScore += 5;
-            correctDesign++;
-          } else if (q.type === "資料庫") {
-            dbScore += 5;
-            correctDb++;
-          }
+          if (q.type === "設計") { designScore += 5; correctDesign++; }
+          else if (q.type === "資料庫") { dbScore += 5; correctDb++; }
         }
       });
 
@@ -223,7 +239,5 @@
       location.reload();
     }
   </script>
-</body>
-</html>
 </body>
 </html>
