@@ -15,25 +15,24 @@
   <div class="max-w-3xl mx-auto px-6">
     <h1 class="text-4xl font-bold text-center mb-10 text-indigo-700">新人筆試線上評測系統</h1>
 
-    <!-- 類別選擇畫面 -->
+    <!-- 類別選擇 -->
     <div id="category-screen" class="bg-white rounded-3xl shadow-xl p-10">
       <h2 class="text-2xl font-bold text-center mb-8">請選擇要測驗的類別</h2>
       <div class="grid grid-cols-1 gap-4 max-w-md mx-auto">
         <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
           <input type="checkbox" id="cat-personality" checked class="w-5 h-5 accent-indigo-600">
-          <span class="text-lg">人格特質（10題）</span>
+          <span class="text-lg">人格特質（抽10題）</span>
         </label>
         <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
           <input type="checkbox" id="cat-design" checked class="w-5 h-5 accent-indigo-600">
-          <span class="text-lg">軟體設計能力（15題）</span>
+          <span class="text-lg">軟體設計能力（抽15題）</span>
         </label>
         <label class="flex items-center gap-3 p-5 border rounded-2xl cursor-pointer hover:bg-gray-50">
           <input type="checkbox" id="cat-database" checked class="w-5 h-5 accent-indigo-600">
-          <span class="text-lg">資料庫基礎（5題）</span>
+          <span class="text-lg">資料庫基礎（抽5題）</span>
         </label>
       </div>
-      <button onclick="startTest()" 
-        class="mt-10 w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold hover:bg-indigo-700">
+      <button onclick="startTest()" class="mt-10 w-full bg-indigo-600 text-white py-6 rounded-2xl text-xl font-semibold hover:bg-indigo-700">
         開始測驗
       </button>
     </div>
@@ -44,13 +43,26 @@
         <div>第 <span id="current-q" class="font-bold text-indigo-600">1</span> / <span id="total-q">30</span> 題</div>
         <div id="timer" class="font-mono text-red-600 font-semibold">30:00</div>
       </div>
-      <div id="question" class="text-xl leading-relaxed mb-8 min-h-[100px]"></div>
+      <div id="question" class="text-xl leading-relaxed mb-8 min-h-[120px]"></div>
       <div id="options" class="space-y-3"></div>
 
-      <div class="mt-10 flex justify-between">
+      <div class="mt-10 flex justify-between gap-4">
         <button onclick="prevQuestion()" class="px-8 py-3 border border-gray-300 rounded-xl hover:bg-gray-100">上一題</button>
+        <div class="flex gap-3">
+          <button onclick="pauseTest()" class="px-6 py-3 border border-orange-500 text-orange-600 rounded-xl hover:bg-orange-50">休息一下</button>
+          <button onclick="submitTest()" class="px-6 py-3 border border-red-500 text-red-600 rounded-xl hover:bg-red-50">提前交卷</button>
+        </div>
         <button onclick="nextQuestion()" class="px-10 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700">下一題</button>
       </div>
+    </div>
+
+    <!-- 休息畫面 -->
+    <div id="pause-screen" class="hidden bg-white rounded-3xl shadow-xl p-12 text-center">
+      <h2 class="text-3xl font-bold mb-6">測驗已暫停</h2>
+      <p class="text-gray-600 mb-8">休息一下，準備好後點擊繼續</p>
+      <button onclick="resumeTest()" class="bg-green-600 text-white px-12 py-6 rounded-2xl text-xl font-semibold hover:bg-green-700">
+        繼續作答
+      </button>
     </div>
 
     <!-- 結果畫面 -->
@@ -82,12 +94,7 @@
       { type: "人格", q: "你如何處理壓力？", options: ["運動或休息", "找人聊天", "埋頭工作", "容易焦慮"], correct: 0 },
       { type: "人格", q: "你比較重視？", options: ["工作品質", "工作速度", "團隊和諧", "個人成長"], correct: 3 },
       { type: "人格", q: "你對錯誤的態度是？", options: ["從錯誤中學習", "盡量避免犯錯", "無所謂", "隱瞞錯誤"], correct: 0 },
-      { type: "人格", q: "你喜歡的溝通方式？", options: ["面對面討論", "線上訊息", "會議", "寫文件"], correct: 0 },
-      { type: "人格", q: "你對創新的看法？", options: ["積極嘗試", "謹慎評估", "跟隨主流", "維持現狀"], correct: 0 },
-      { type: "人格", q: "團隊目標與個人目標衝突時，你會？", options: ["優先團隊", "優先個人", "尋求平衡", "看情況"], correct: 2 },
-      { type: "人格", q: "你如何看待程式碼審查？", options: ["很有幫助", "浪費時間", "只審查別人", "討厭被審查"], correct: 0 },
-      { type: "人格", q: "你工作時的專注力？", options: ["容易長時間專注", "容易分心", "需要適當休息", "看心情"], correct: 0 },
-      { type: "人格", q: "你希望未來朝哪方面發展？", options: ["技術專家", "團隊領導", "產品規劃", "都不確定"], correct: 0 }
+      { type: "人格", q: "你喜歡的溝通方式？", options: ["面對面討論", "線上訊息", "會議", "寫文件"], correct: 0 }
     ];
 
     const designQuestions = [
@@ -125,30 +132,34 @@
     let answers = {};
     let currentIndex = 0;
     let timerInterval;
+    let timeLeft = 1800;
+    let isPaused = false;
 
     function shuffle(array) {
       return array.sort(() => Math.random() - 0.5);
     }
 
     function startTest() {
-      const wantPersonality = document.getElementById('cat-personality').checked;
-      const wantDesign = document.getElementById('cat-design').checked;
-      const wantDatabase = document.getElementById('cat-database').checked;
+      const wantP = document.getElementById('cat-personality').checked;
+      const wantD = document.getElementById('cat-design').checked;
+      const wantDB = document.getElementById('cat-database').checked;
 
-      if (!wantPersonality && !wantDesign && !wantDatabase) {
+      if (!wantP && !wantD && !wantDB) {
         alert("請至少選擇一個類別！");
         return;
       }
 
       let selected = [];
-
-      if (wantPersonality) selected = selected.concat(shuffle([...personalityQuestions]).slice(0, 10));
-      if (wantDesign) selected = selected.concat(shuffle([...designQuestions]).slice(0, 15));
-      if (wantDatabase) selected = selected.concat(shuffle([...databaseQuestions]).slice(0, 5));
+      if (wantP) selected = selected.concat(shuffle([...personalityQuestions]).slice(0, 10));
+      if (wantD) selected = selected.concat(shuffle([...designQuestions]).slice(0, 15));
+      if (wantDB) selected = selected.concat(shuffle([...databaseQuestions]).slice(0, 5));
 
       currentQuestions = shuffle(selected);
+
       answers = {};
       currentIndex = 0;
+      timeLeft = 1800;
+      isPaused = false;
 
       document.getElementById('category-screen').classList.add('hidden');
       document.getElementById('test-screen').classList.remove('hidden');
@@ -176,8 +187,8 @@
       });
     }
 
-    function selectAnswer(optionIndex) {
-      answers[currentIndex] = optionIndex;
+    function selectAnswer(i) {
+      answers[currentIndex] = i;
       showQuestion();
     }
 
@@ -198,8 +209,9 @@
     }
 
     function startTimer() {
-      let timeLeft = 30 * 60;
+      clearInterval(timerInterval);
       timerInterval = setInterval(() => {
+        if (isPaused) return;
         timeLeft--;
         const min = Math.floor(timeLeft / 60);
         const sec = timeLeft % 60;
@@ -208,9 +220,22 @@
       }, 1000);
     }
 
+    function pauseTest() {
+      isPaused = true;
+      document.getElementById('test-screen').classList.add('hidden');
+      document.getElementById('pause-screen').classList.remove('hidden');
+    }
+
+    function resumeTest() {
+      isPaused = false;
+      document.getElementById('pause-screen').classList.add('hidden');
+      document.getElementById('test-screen').classList.remove('hidden');
+    }
+
     function submitTest() {
       clearInterval(timerInterval);
       document.getElementById('test-screen').classList.add('hidden');
+      document.getElementById('pause-screen').classList.add('hidden');
       document.getElementById('result-screen').classList.remove('hidden');
       calculateScore();
     }
@@ -225,25 +250,16 @@
         }
       });
 
-      const totalScore = designScore + dbScore;
-
-      document.getElementById('score').innerHTML = `${totalScore} <span class="text-3xl">分</span>`;
-      document.getElementById('detail').innerHTML = `
-        軟體設計能力：${designScore} 分 (${correctDesign}/15)<br>
-        資料庫基礎：${dbScore} 分 (${correctDb}/5)
-      `;
-
+      const total = designScore + dbScore;
+      document.getElementById('score').innerHTML = `${total} <span class="text-3xl">分</span>`;
+      document.getElementById('detail').innerHTML = `軟體設計：${designScore}分　資料庫：${dbScore}分`;
       generatePersonalityReport();
     }
 
     function generatePersonalityReport() {
       document.getElementById('personality').innerHTML = `
         <h3 class="font-bold text-2xl mb-4 text-indigo-700">人格特質分析報告</h3>
-        <p class="leading-relaxed text-gray-700">
-          根據您的回答，您是一位<span class="font-semibold">積極學習、注重團隊合作</span>的工程師。<br><br>
-          <strong>優勢：</strong> 責任感強、願意接受新事物<br>
-          <strong>建議：</strong> 可以多練習技術分享與領導力，未來發展空間很大。
-        </p>
+        <p class="text-gray-700 leading-relaxed">根據您的回答，您是一位積極學習、注重團隊合作的工程師。</p>
       `;
     }
 
